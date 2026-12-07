@@ -1,14 +1,14 @@
 // Instruction opcodes
-	`define R_format			7'b0110011
-    `define I_format_ALU		7'b0010011
-    `define I_format_loads		7'b0000011
-    `define I_format_jalr		7'b1100111
-	`define I_format_env		7'b1110011
-    `define S_format			7'b0100011
-    `define SB_format			7'b1100011
-    `define U_format_lui		7'b0110111
-	`define U_format_auipc		7'b0010111
-    `define UJ_format			7'b1101111
+	`define R_FORMAT			7'b0110011
+    `define I_FORMAT_ALU		7'b0010011
+    `define I_FORMAT_LOADS		7'b0000011
+    `define I_FORMAT_JALR		7'b1100111
+	`define I_FORMAT_ENV		7'b1110011
+    `define S_FORMAT			7'b0100011
+    `define SB_FORMAT			7'b1100011
+    `define U_FORMAT_LUI		7'b0110111
+	`define U_FORMAT_AUIPC		7'b0010111
+    `define UJ_FORMAT			7'b1101111
 
 // Instruction funct3/funct7
 	// "R" format
