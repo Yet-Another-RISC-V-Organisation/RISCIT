@@ -1,0 +1,2 @@
+Modules:
+	- Implement controlUnit.v / immediateGenerator.v / memory.v / MUX.v / registerFile.v
