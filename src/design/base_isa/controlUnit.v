@@ -11,8 +11,8 @@ module controlUnit (
     output reg [1:0] result_src_o,  // Control signal to select the source of the CPU's result (at write back)
     output reg branch_o,            // Control signal to enable branch_oing (this is used with the zero flag from the ALU)
     output reg jump_o,              // Control signal to enable jumping (Either to an immediate address or to a register address)
-    output reg [1:0] ALU_control_o, // Control signal to select the ALU operation
-    output reg ALU_src_o,           // Control signal to select the first ALU operand (0 for rs1, 1 for PC -- used by AUIPC)
+    output reg [1:0] ALU_control_o	// Control signal to select the ALU operation
+    // output reg ALU_src_o,           // Control signal to select the first ALU operand (0 for rs1, 1 for PC -- used by AUIPC)
 );
 
     // LOCAL PARAMETERS //
