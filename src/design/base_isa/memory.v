@@ -31,7 +31,7 @@ module memory #(parameter Size = 512) (clock_i, address_i, write_data_i, funct3_
 	end
 
 	// Read logic (asynchronous)
-	always @(*) begin
+	always @(mem_read_i or address_i) begin
 		if (mem_read_i) begin
 			case (funct3_i)
 				`LB_FUNCT3:		read_data_o = {{24{memory[address_i][7]}}, memory[address_i]}; 										// LB signed
@@ -41,7 +41,8 @@ module memory #(parameter Size = 512) (clock_i, address_i, write_data_i, funct3_
 				`LHU_FUNCT3: 	read_data_o = {16'b0, memory[address_i+1], memory[address_i]};										// LH unsigned
 				default: 		read_data_o = 32'b0;
 			endcase
+		end else begin
+			read_data_o = 32'b0;
 		end
-		else read_data_o = 32'b0;
 	end
 endmodule
