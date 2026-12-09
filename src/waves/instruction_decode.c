@@ -86,11 +86,10 @@ int main(int argc, char **argv)
 {
 	
 	while(!feof(stdin)) {
-		printf("\n");
-		fflush(stdout);
 		char buf[1025];
 		buf[0] = 0;
 		fscanf(stdin, "%s", buf);
+		
 		if(buf[0]) {			
 			char *endptr;
 			int instruction_bin = strtol(buf, &endptr, 2);
@@ -105,11 +104,13 @@ int main(int argc, char **argv)
 			unsigned int funct7 = (instruction_bin & 0xFE000000)	>> 25;
 
 			// printf("opcode: %b\nfunct3: %b\nfunct7: %b\nrd: %b\nrs1: %b\nrs2: %b\n", opcode, funct3, funct7, rd, rs1, rs2);	// REMOVE
+			// fflush(stdout);
 			
-			// if (opcode == R_FORMAT) { printf("add\n"); fflush(stdout); }
+			printf("\n");
+			fflush(stdout);
 
 			switch (opcode) {
-				case R_FORMAT:	 		// printf("R_FORMAT\n");
+				case R_FORMAT:
 					if ((funct3 == ADD_FUNCT3) && (funct7 == ADD_FUNCT7)) {
 						printf("add x%u, x%u, x%u", rd, rs1, rs2);
 					} else if ((funct3 == SUB_FUNCT3) && (funct7 == SUB_FUNCT7)) {
@@ -132,51 +133,123 @@ int main(int argc, char **argv)
 						printf("sltu x%u, x%u, x%u", rd, rs1, rs2);
 					}
 					fflush(stdout);
-					break;
+				break;
 				
 				case I_FORMAT_ALU:
-					unsigned int immediate = (instruction_bin & 0xFFF00000) >> 20;
+					int immediate = (instruction_bin & 0xFFF00000) >> 20;
+					if (immediate >= 0x800) { immediate = immediate - 0x1000; }
 
 					if (funct3 == ADDI_FUNCT3) {
 						printf("addi x%u, x%u, %d", rd, rs1, immediate);
 					} else if (funct3 == XORI_FUNCT3) {
-
+						printf("xori x%u, x%u, %d", rd, rs1, immediate);
 					} else if (funct3 == ORI_FUNCT3) {
-
+						printf("ori x%u, x%u, %d", rd, rs1, immediate);
 					} else if (funct3 == ANDI_FUNCT3) {
-
+						printf("andi x%u, x%u, %d", rd, rs1, immediate);
 					} else if (funct3 == SLLI_FUNCT3) {
-
+						printf("slli x%u, x%u, %d", rd, rs1, immediate);
 					} else if (funct3 == SRLI_FUNCT3) {
-
+						printf("srli x%u, x%u, %d", rd, rs1, immediate);
 					} else if (funct3 == SRAI_FUNCT3) {
-
+						printf("srai x%u, x%u, %d", rd, rs1, immediate);
 					} else if (funct3 == SLTI_FUNCT3) {
-
+						printf("slti x%u, x%u, %d", rd, rs1, immediate);
 					} else if (funct3 == SLTUI_FUNCT3) {
-
+						printf("sltiu x%u, x%u, %d", rd, rs1, immediate);
 					}
 					fflush(stdout);
-					break;
+				break;
 
-				case I_FORMAT_LOADS:	printf("I_FORMAT_LOADS"); break;
-				case I_FORMAT_JALR:		printf("I_FORMAT_JALR");	break;
-				case I_FORMAT_ENV:		printf("I_FORMAT_ENV");	break;
+				case I_FORMAT_LOADS:
+					immediate = (instruction_bin & 0xFFF00000) >> 20;
+					if (immediate >= 0x800) { immediate = immediate - 0x1000; }
 
-				case S_FORMAT:			printf("S_FORMAT");		break;
-				case SB_FORMAT:			printf("SB_FORMAT");		break;
+					if (funct3 == LB_FUNCT3) {
+						printf("lb x%u, %d(x%u)", rd, immediate, rs1);
+					} else if (funct3 == LH_FUNCT3) {
+						printf("lh x%u, %d(x%u)", rd, immediate, rs1);
+					} else if (funct3 == LW_FUNCT3) {
+						printf("lw x%u, %d(x%u)", rd, immediate, rs1);
+					} else if (funct3 == LBU_FUNCT3) {
+						printf("lbu x%u, %d(x%u)", rd, immediate, rs1);
+					} else if (funct3 == LHU_FUNCT3) {
+						printf("lhu x%u, %d(x%u)", rd, immediate, rs1);
+					}
+					fflush(stdout);
+				break;
 
-				case U_FORMAT_LUI:		printf("U_FORMAT_LUI");	break;
-				case U_FORMAT_AUIPC:	printf("U_FORMAT_AUIPC"); 	break;
-				case UJ_FORMAT:			printf("UJ_FORMAT");		break;
+				case I_FORMAT_JALR:
+					immediate = (instruction_bin & 0xFFF00000) >> 20;
+					if (immediate >= 0x800) { immediate = immediate - 0x1000; }
+
+					printf("jalr x%u, %d(x%u)", rd, immediate, rs1);
+					fflush(stdout);
+				break;
+
+				case I_FORMAT_ENV:
+					printf("I_FORMAT_ENV");
+					fflush(stdout);
+				break;
+
+				case S_FORMAT:
+					int imm_11_5	= (instruction_bin & 0xFE000000) >> 20;
+					int imm_4_0		= (instruction_bin & 0xF80) >> 7;
+					immediate 		= imm_11_5 | imm_4_0;
+					
+					if (funct3 == SB_FUNCT3) {
+						printf("sb x%u, %d(x%u)", rs2, immediate, rs1);
+					} else if (funct3 == SH_FUNCT3) {
+						printf("sh x%u, %d(x%u)", rs2, immediate, rs1);
+					} else if (funct3 == SW_FUNCT3) {
+						printf("sw x%u, %d(x%u)", rs2, immediate, rs1);
+					}
+					fflush(stdout);
+				break;
+
+				case SB_FORMAT:
+					// DO THE IMMEDIATES
+
+					// printf("%d-%d-%d-%d-0", imm_12, imm_11, imm_10_5, imm_4_1);
+
+					if (funct3 == BEQ_FUNCT3) {
+						printf("beq x%u, x%u, %d", rs1, rs2, immediate);
+					} else if (funct3 == BNE_FUNCT3) {
+						printf("bne x%u, x%u, %d", rs1, rs2, immediate);
+					} else if (funct3 == BLT_FUNCT3) {
+						printf("blt x%u, x%u, %d", rs1, rs2, immediate);
+					} else if (funct3 == BGE_FUNCT3) {
+						printf("bge x%u, x%u, %d", rs1, rs2, immediate);
+					} else if (funct3 == BLTU_FUNCT3) {
+						printf("bltu x%u, x%u, %d", rs1, rs2, immediate);
+					} else if (funct3 == BGEU_FUNCT3) {
+						printf("bgeu x%u, x%u, %d", rs1, rs2, immediate);
+					}
+					fflush(stdout);
+				break;
+
+				case U_FORMAT_LUI:
+					immediate = (instruction_bin & 0xFFFFF000) >> 12;
+					printf("lui x%u, %d", rd, immediate);
+					fflush(stdout);
+				break;
+
+				case U_FORMAT_AUIPC:
+					immediate = (instruction_bin & 0xFFFFF000) >> 12;
+					printf("auipc x%u, %d", rd, immediate);
+					fflush(stdout);
+				break;
+
+				case UJ_FORMAT:
+					// DO THE IMMEDIATES	
+
+					printf("jal x%u, %d", rd, immediate);
+					fflush(stdout);
+				break;
 			}
 
-			fflush(stdout);
-		}
-			
-			// printf("%s and %b\n", buf, instruction_bin);
 			// fflush(stdout);
-		
+		}
 	}
 
 	return(0);
