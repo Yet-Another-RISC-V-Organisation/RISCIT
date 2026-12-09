@@ -85,3 +85,6 @@
 	`define ALU_SLT		4'b0101
 	`define ALU_SLTU	4'b0110
 
+// Branch types
+	`define BRANCH_ZERO	1'b0	// beq, bne
+	`define BRANCH_SIGN	1'b1	// blt, bge, bltu, bgeu
