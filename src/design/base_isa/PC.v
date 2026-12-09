@@ -6,7 +6,7 @@ output [31:0]PC_next_o;
 
 always @(posedge clock or posedge reset_i) begin
     if (reset_i) PC_next_o <= 32'b0;
-    else PC_next_o = PC_src_i ? branch_target_i : (PC_i + 32'b4);
+    else PC_next_o = PC_src_i ? branch_target_i : (PC_i + 32'h4);
 end
 
 endmodule
