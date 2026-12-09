@@ -1,5 +1,3 @@
 Modules:
-	- Implement controlUnit.v / MUX.v
+	- Implement MUX.v
 
-Build:
-	- Implement build.sh and Makefile
