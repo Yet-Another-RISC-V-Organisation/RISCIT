@@ -1,8 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-#define LINE_SIZE 64
-
 // "R" format instructions 
 #define R_FORMAT	 	51
 
@@ -49,7 +47,7 @@
 	#define	LBU_FUNCT3	4
 	#define LHU_FUNCT3	5
 
-#define I_FORMAT_JALR	39
+#define I_FORMAT_JALR	103
 
 	#define JALR_FUNCT3	0
 
@@ -82,6 +80,10 @@
 // "UJ" format instructions
 #define UJ_FORMAT		111			// jal
 
+///////////////////////////////////////////////////////////////////////////////////////////////////
+///////////////////////////////////////////////////////////////////////////////////////////////////
+///////////////////////////////////////////////////////////////////////////////////////////////////
+
 int main(int argc, char **argv)
 {
 	
@@ -93,8 +95,6 @@ int main(int argc, char **argv)
 		if(buf[0]) {			
 			char *endptr;
 			int instruction_bin = strtol(buf, &endptr, 2);
-			// printf("%b\n", instruction_bin);
-			// fflush(stdout);
 			
 			unsigned int opcode = instruction_bin & 0x7F;
 			unsigned int rd 	= (instruction_bin & 0xF80) 		>> 7;
@@ -102,12 +102,6 @@ int main(int argc, char **argv)
 			unsigned int rs1	= (instruction_bin & 0x7C000) 		>> 15;
 			unsigned int rs2	= (instruction_bin & 0x1F00000) 	>> 20;
 			unsigned int funct7 = (instruction_bin & 0xFE000000)	>> 25;
-
-			// printf("opcode: %b\nfunct3: %b\nfunct7: %b\nrd: %b\nrs1: %b\nrs2: %b\n", opcode, funct3, funct7, rd, rs1, rs2);	// REMOVE
-			// fflush(stdout);
-			
-			printf("\n");
-			fflush(stdout);
 
 			switch (opcode) {
 				case R_FORMAT:
@@ -183,7 +177,9 @@ int main(int argc, char **argv)
 					immediate = (instruction_bin & 0xFFF00000) >> 20;
 					if (immediate >= 0x800) { immediate = immediate - 0x1000; }
 
-					printf("jalr x%u, %d(x%u)", rd, immediate, rs1);
+					if (funct3 == JALR_FUNCT3) {
+						printf("jalr x%u, %d(x%u)", rd, immediate, rs1);
+					}
 					fflush(stdout);
 				break;
 
@@ -196,6 +192,7 @@ int main(int argc, char **argv)
 					int imm_11_5	= (instruction_bin & 0xFE000000) >> 20;
 					int imm_4_0		= (instruction_bin & 0xF80) >> 7;
 					immediate 		= imm_11_5 | imm_4_0;
+					if (immediate >= 0x800) { immediate = immediate - 0x1000; }
 					
 					if (funct3 == SB_FUNCT3) {
 						printf("sb x%u, %d(x%u)", rs2, immediate, rs1);
@@ -208,9 +205,12 @@ int main(int argc, char **argv)
 				break;
 
 				case SB_FORMAT:
-					// DO THE IMMEDIATES
-
-					// printf("%d-%d-%d-%d-0", imm_12, imm_11, imm_10_5, imm_4_1);
+					int imm_12 		= (instruction_bin & 0x80000000) >> 19;
+					int imm_11 		= (instruction_bin & 0x80) << 4;
+					int imm_10_5	= (instruction_bin & 0x7E000000) >> 20;
+					int imm_4_1		= (instruction_bin & 0xF00) >> 7;
+					immediate		= imm_12 | imm_11 | imm_10_5 | imm_4_1 | 0;
+					if (immediate >= 0x1000) { immediate = immediate - 0x2000; }
 
 					if (funct3 == BEQ_FUNCT3) {
 						printf("beq x%u, x%u, %d", rs1, rs2, immediate);
@@ -230,27 +230,36 @@ int main(int argc, char **argv)
 
 				case U_FORMAT_LUI:
 					immediate = (instruction_bin & 0xFFFFF000) >> 12;
+					if (immediate >= 0x100000) { immediate = immediate - 0x200000; }
+
 					printf("lui x%u, %d", rd, immediate);
 					fflush(stdout);
 				break;
 
 				case U_FORMAT_AUIPC:
 					immediate = (instruction_bin & 0xFFFFF000) >> 12;
+					if (immediate >= 0x100000) { immediate = immediate - 0x200000; }
 					printf("auipc x%u, %d", rd, immediate);
 					fflush(stdout);
 				break;
 
 				case UJ_FORMAT:
-					// DO THE IMMEDIATES	
+					int imm_20		= (instruction_bin & 0x80000000) >> 11;
+					int imm_19_12	= (instruction_bin & 0xFF000);
+					imm_11			= (instruction_bin & 0x100000) >> 9;
+					int imm_10_1	= (instruction_bin & 0x7FE00000) >> 20;
+					immediate		= imm_20 | imm_19_12 | imm_11 | imm_10_1 | 0;
+					if (immediate >= 0x100000) { immediate = immediate - 0x200000; }
 
 					printf("jal x%u, %d", rd, immediate);
 					fflush(stdout);
 				break;
 			}
-
-			// fflush(stdout);
 		}
+	
+		printf("\n");
+		fflush(stdout);
 	}
 
-	return(0);
+	return 0;
 }
