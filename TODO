@@ -1,6 +1,6 @@
 Modules:
 	- Implement MUX.v
-
+	- Implement cpu.v (based on mix mix's design)
 	- Implement testbench.v
 
 POSSIBLE TODOS:
