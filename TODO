@@ -1,3 +1,7 @@
 Modules:
 	- Implement MUX.v
 
+	- Implement testbench.v
+
+POSSIBLE TODOS:
+	- Implement translate filter process for other things as well (apart from instruction)
