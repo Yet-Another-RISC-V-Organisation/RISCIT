@@ -15,7 +15,8 @@ module controlUnit (
     output reg		 	result_src_o,  		// Select the source of the CPU's result (at write back)
     output reg 			branch_o,			// Enable branching (this is used with the zero flag from the ALU)
     output reg			branch_type_o,		// Select between (beq,bne) / (blt,bge,bltu,bgeu) with 0 / 1 
-	output reg 			jump_o				// Enable jumping (Either to an immediate address or to a register address)
+	output reg 			jump_o,				// Enable jumping (Either to an immediate address or to a register address)
+	output reg			pc_src_o			// Select next address for PC (either PC+4 or branch_or_jump_target)
 );
     always @(*) begin
 		reg_write_o 	= 1'b0;
@@ -28,6 +29,7 @@ module controlUnit (
 		branch_o		= 1'b0;
 		branch_type_o	= 1'b0;
 		jump_o			= 1'b0;
+		pc_src_o		= 1'b0;
 
         case (opcode)
             `R_FORMAT: begin       // R-type instructions
@@ -79,6 +81,7 @@ module controlUnit (
 				ALU_src2_o		= 1'b1;
 				jump_o			= 1'b1; 
 				ALU_control_o	= `ALU_ADD;
+				pc_src_o		= 1'b1;
 			end
 
 			`I_FORMAT_ENV: begin
@@ -94,6 +97,7 @@ module controlUnit (
             `SB_FORMAT: begin				// branch instructions (e.g., beq)
 				ALU_control_o	= `ALU_SUB;
 				branch_o		= 1'b1;
+				pc_src_o		= 1'b1;
 
 				case (funct3)
 					`BEQ_FUNCT3,`BNE_FUNCT3:							branch_type_o = `BRANCH_ZERO;
@@ -119,6 +123,7 @@ module controlUnit (
 				jump_o			= 1'b1;
 				ALU_src2_o		= 1'b1;
 				ALU_control_o	= `ALU_ADD;
+				pc_src_o		= 1'b1;
 			end
 
             default: begin              // This should NOT happen
@@ -132,6 +137,7 @@ module controlUnit (
 				branch_o		= 1'b0;
 				branch_type_o	= 1'b0;
 				jump_o			= 1'b0;
+				pc_src_o		= 1'b0;
 			end
         endcase
     end
