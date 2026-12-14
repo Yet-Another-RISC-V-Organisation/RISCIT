@@ -50,10 +50,12 @@ task check_mem(input [31:0] addr, input [31:0] exp);   // addr = byte offset fro
   end
 endtask
 
+initial forever #period_ns/2 clk=~clk;
+
 initial begin
     #100 reset=0;
     wait (dut.pc == 32'h0000015C);
-    repeat (10) @(posedge clk);
+    @(negedge clk); //wait for half a cycle
 
     check_reg( 1, 32'h12345000);  // lui
     check_reg( 2, 32'h00000004);  // auipc
