@@ -17,10 +17,10 @@ module rv32itb();
         $dumpfile("dump.vcd");
         $dumpvars;
         for (i = 0; i < 512; i = i + 1) begin //careful with i's max...
-            $dumpvars(0, tb.dut.imem.memory[i]);
+            $dumpvars(0, rv32itb.dut.imem.memory[i]);
         end
         for (i = 0; i < 32; i = i + 1) begin
-            $dumpvars(0, tb.dut.rf.regFile[i]);
+            $dumpvars(0, rv32itb.dut.rf.regF[i]);
         end
     end
 
@@ -29,10 +29,9 @@ module rv32itb();
     //$readmemh("build/dmem.hex", dut.dmem.memory);
     end
 
-integer errors = 0;
-
+//tasks so we don't write a million lines to check mem/reg values
 task check_reg(input integer r, input [31:0] exp);
-    if (dut.rf.regs[r] !== exp) begin
+    if (dut.rf.regF[r] !== exp) begin
         $display("FAIL x%0d = %h, expected %h", r, dut.rf.regF[r], exp);
         errors = errors + 1;
     end
@@ -41,8 +40,8 @@ endtask
 task check_mem(input [31:0] addr, input [31:0] exp);   // addr = byte offset from DMEM_BASE
     reg [31:0] got;
     begin
-        got = {dut.dmem.mem[addr+3], dut.dmem.mem[addr+2], //checking groups of 4, words
-            dut.dmem.mem[addr+1], dut.dmem.mem[addr]};
+        got = {dut.dmem.memory[addr+3], dut.dmem.memory[addr+2], //checking groups of 4, words
+            dut.dmem.memory[addr+1], dut.dmem.memory[addr]};
         if (got !== exp) begin
             $display("FAIL mem[+%0h] = %h, expected %h", addr, got, exp);
             errors = errors + 1;
@@ -50,7 +49,8 @@ task check_mem(input [31:0] addr, input [31:0] exp);   // addr = byte offset fro
   end
 endtask
 
-initial forever #period_ns/2 clk=~clk;
+//clock
+initial forever #(`period_ns/2) clk=~clk;
 
 initial begin
     #100 reset=0;
@@ -88,7 +88,7 @@ initial begin
     check_reg(29, 32'h0000012C);  // jal link
     check_reg(30, 32'h00000138);  // jalr link
     check_reg(31, 32'h0000000B);  // forwarding + load-use
-    if (dut.rf.regs[0] !== 32'h0) begin
+    if (dut.rf.regF[0] !== 32'h0) begin
         $display("FAIL x0 was written"); errors = errors + 1;
     end
 
