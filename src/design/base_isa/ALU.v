@@ -2,11 +2,12 @@
 
 // The ALU takes as inputs 2 BitLen vectors and does the neccesary operation 
 module ALU #(parameter BitLen = 32) (
-	input [BitLen-1:0] inA_i, inB_i,
-	input [3:0] alu_op_i,
+	input [BitLen-1:0] 		inA_i,
+	input [BitLen-1:0]		inB_i,
+	input [3:0] 			alu_op_i,
 
 	output reg [BitLen-1:0] out_o, 
-	output zero_o
+	output 					zero_o
 );
 	always @(*) begin
 		case (alu_op_i)
