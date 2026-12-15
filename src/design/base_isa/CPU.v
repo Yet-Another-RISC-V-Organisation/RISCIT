@@ -53,21 +53,21 @@ module CPU(
 	// ===========================
 
 	// PC Module instantiation
-	PC PC_inst(
+	PC PC_inst (
 		.clock_i(clock), .reset_i(reset), .PC_src_i(pc_src),
 		.PC_i(PC), .PC_target_i(PC_target), 
 		.PC_next_o(PC)
 	);
 
 	// Instraction memory instantiation
-	memory instraction_memory_inst(
+	memory instraction_memory_inst (
 		.clock_i(clock), .address_i(PC), .write_data_i(32'b0), 
 		.funct3_i(3'h2), .mem_write_i(1'b0), .mem_read_i(1'b1),
 		.read_data_o(instruction)
 	);
 
 	// Control Unit instantiation
-	controlUnit controlUnit_inst(
+	controlUnit controlUnit_inst (
 		.opcode_i(instruction[6:0]),
 		.funct3_i(instruction[14:12]),
 		.funct7_i(instruction[31:25]),
@@ -86,7 +86,7 @@ module CPU(
 	);
 
 	// Register File instantiation
-	registerFile registerFile_inst(
+	registerFile registerFile_inst (
 		.clock_i(clock), .reset_i(reset), 
 		.ra1_i(instruction[24:20]), 
 		.ra2_i(instruction[19:15]), 
@@ -97,13 +97,13 @@ module CPU(
 	);
 
 	// Immediate Generator instantiation
-	immediateGenerator imm_inst(
+	immediateGenerator imm_inst (
 		.instr_i(instruction), 
 		.imm_o(immediate)
 	);
 
 	// ALU instantiation
-	ALU ALU_inst(
+	ALU ALU_inst (
 		.inA_i(src1), 
 		.inB_i(src2),
 		.alu_op_i(ALU_control),
@@ -112,7 +112,7 @@ module CPU(
 	);
 
 	// Data memory instantiation
-	memory data_memory_inst(
+	memory data_memory_inst (
 		.clock_i(clock), .address_i(ALU_result), .write_data_i(rd2), 
 		.funct3_i(instruction[14:12]), .mem_write_i(mem_write), .mem_read_i(mem_read), 
 		.read_data_o(read_data)

@@ -1,4 +1,4 @@
-module PC(
+module PC (
     input 				clock_i,
 	input				reset_i,
     input 				PC_src_i,		// Flag provided by CU to decide the src of PC. (0 for PC+4, 1 for pc_target)
