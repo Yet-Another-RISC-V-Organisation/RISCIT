@@ -8,7 +8,7 @@ FILTER_PS	= instruction_decode
 
 # compile + simulate + open the waveform
 run: sim
-	gtkwave $(WAVES)
+	surfer $(WAVES)
 
 # compile + simulate only (prints the test results)
 sim: $(FILTER_PS)
