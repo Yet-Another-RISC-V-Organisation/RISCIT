@@ -11,7 +11,7 @@ module controlUnit (
     output reg 			mem_read_o,			// Enable reading from memory
     output reg 			ALU_src1_o,			// Select the second ALU operand (0 for rs2, 1 for immediate)
     output reg 			ALU_src2_o,			// Select the first ALU operand (0 for rs1, 1 for PC -- used by AUIPC)
-    output reg [1:0] 	ALU_control_o,		// Select the ALU operation
+	output reg [3:0] 	ALU_control_o,		// Select the ALU operation
     output reg		 	result_src_o,  		// Select the source of the CPU's result (at write back)
     output reg 			branch_o,			// Enable branching (this is used with the zero flag from the ALU)
     output reg			branch_type_o,		// Select between (beq,bne) / (blt,bge,bltu,bgeu) with 0 / 1 
