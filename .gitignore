@@ -1,1 +1,4 @@
 src/bin/*
+src/a.out
+src/dump.vcd
+src/out.txt
