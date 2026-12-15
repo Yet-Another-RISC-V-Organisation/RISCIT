@@ -2,25 +2,25 @@
 
 // The ALU takes as inputs 2 BitLen vectors and does the neccesary operation 
 module ALU #(parameter BitLen = 32) (
-	input [BitLen-1:0] value1_i, value2_i,
-	input [3:0] alu_op_i, 
+	input [BitLen-1:0] inA_i, inB_i,
+	input [3:0] alu_op_i,
+
 	output reg [BitLen-1:0] out_o, 
 	output zero_o
 );
-
 	always @(*) begin
 		case (alu_op_i)
-			`ALU_ADD:	out_o = value1_i +  value2_i;		// ADD 
-			`ALU_SUB:	out_o = value1_i -  value2_i; 		// SUB
-			`ALU_AND:	out_o = value1_i &  value2_i; 		// AND
-			`ALU_OR:	out_o = value1_i |  value2_i; 		// OR
-			`ALU_XOR:	out_o = value1_i ^  value2_i; 		// XOR
-			`ALU_SLL:	out_o = value1_i << value2_i[4:0];	// SLL
-			`ALU_SRL:	out_o = value1_i >> value2_i[4:0];	// SRL
-			`ALU_SRA:	out_o = value1_i[BitLen-1] ? ~(~value1_i >> value2_i[4:0]) :  (value1_i >>  value2_i[4:0]); 		// SRA
-			`ALU_SLT:	out_o = (value1_i[BitLen-1] != value2_i[BitLen-1]) ? {{(BitLen-1){1'b0}}, value1_i[BitLen-1]} :
-																			{{(BitLen-1){1'b0}}, (value1_i < value2_i)}; 	// SLT
-			`ALU_SLTU:	out_o = (value1_i < value2_i) ? 1 : 0; // SLTU
+			`ALU_ADD:	out_o = inA_i +  inB_i;			// ADD 
+			`ALU_SUB:	out_o = inA_i -  inB_i; 		// SUB
+			`ALU_AND:	out_o = inA_i &  inB_i; 		// AND
+			`ALU_OR:	out_o = inA_i |  inB_i; 		// OR
+			`ALU_XOR:	out_o = inA_i ^  inB_i; 		// XOR
+			`ALU_SLL:	out_o = inA_i << inB_i[4:0];	// SLL
+			`ALU_SRL:	out_o = inA_i >> inB_i[4:0];	// SRL
+			`ALU_SRA:	out_o = inA_i[BitLen-1] ? ~(~inA_i >> inB_i[4:0]) :  (inA_i >>  inB_i[4:0]); 				// SRA
+			`ALU_SLT:	out_o = (inA_i[BitLen-1] != inB_i[BitLen-1])	? 	{{(BitLen-1){1'b0}}, inA_i[BitLen-1]} :
+																			{{(BitLen-1){1'b0}}, (inA_i < inB_i)}; 	// SLT
+			`ALU_SLTU:	out_o = (inA_i < inB_i) ? 1 : 0; // SLTU
 			default:	out_o = {32{1'b1}};
 		endcase
 	end
