@@ -8,11 +8,8 @@ module memory #(parameter Size = 512) (
 	input [2:0] funct3_i, 		// Selctor for size and type of data to be written/read
 	input mem_write_i, 			// Enables writing
 	input mem_read_i, 			// Enables reading
-	output [31:0] read_data_o	// Data read from memory if mem_read=1
+	output reg [31:0] read_data_o	// Data read from memory if mem_read=1
 );
-
-	output reg [31:0] read_data_o;
-
 	reg [7:0] memory [0:Size-1];
 
 	// Write logic (synchronous)

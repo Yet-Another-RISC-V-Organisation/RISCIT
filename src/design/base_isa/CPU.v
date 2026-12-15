@@ -1,10 +1,3 @@
-`include "ALU.v"
-`include "controlUnit.v"
-`include "immediateGenerator.v"
-`include "memory.v"
-`include "PC.v"
-`include "registerFile.v"
-
 module CPU(input clock, reset);
 
 // =============
@@ -57,7 +50,7 @@ wire [31:0] result = result_src ? read_data : ALU_result;
 // ===========================
 
 // PC Module instantiation
-PC PC_inst( 
+PC PC_inst(
     .clock_i(clock), .reset_i(reset), .PC_src_i(pc_src),
     .PC_i(PC), .PC_target_i(PC_target), 
     .PC_next_o(PC)
