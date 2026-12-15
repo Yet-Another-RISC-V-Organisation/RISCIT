@@ -1,12 +1,12 @@
 `include "definitions.vh"    
 
 // The ALU takes as inputs 2 BitLen vectors and does the neccesary operation 
-module ALU #(parameter BitLen = 32) (value1_i, value2_i, alu_op_i, out_o, zero_o);
-	input [BitLen - 1:0] value1_i, value2_i;
-	input [3:0] alu_op_i;
-
-	output reg [BitLen - 1:0] out_o;
-	output zero_o;
+module ALU #(parameter BitLen = 32) (
+	input [BitLen-1:0] value1_i, value2_i,
+	input [3:0] alu_op_i, 
+	output reg [BitLen-1:0] out_o, 
+	output zero_o
+);
 
 	always @(*) begin
 		case (alu_op_i)
