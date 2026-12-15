@@ -1,9 +1,9 @@
 `include "definitions.vh"
 
 module controlUnit (
-    input [6:0] opcode,
-    input [2:0]	funct3,
-	input [6:0]	funct7,
+	input [6:0] opcode_i,
+    input [2:0]	funct3_i,
+	input [6:0]	funct7_i,
     
 	// Control signals
     output reg 			reg_write_o,		// Enable writing to the register file
@@ -11,7 +11,7 @@ module controlUnit (
     output reg 			mem_read_o,			// Enable reading from memory
     output reg 			ALU_src1_o,			// Select the second ALU operand (0 for rs2, 1 for immediate)
     output reg 			ALU_src2_o,			// Select the first ALU operand (0 for rs1, 1 for PC -- used by AUIPC)
-    output reg [1:0] 	ALU_control_o,		// Select the ALU operation
+	output reg [3:0] 	ALU_control_o,		// Select the ALU operation
     output reg		 	result_src_o,  		// Select the source of the CPU's result (at write back)
     output reg 			branch_o,			// Enable branching (this is used with the zero flag from the ALU)
     output reg			branch_type_o,		// Select between (beq,bne) / (blt,bge,bltu,bgeu) with 0 / 1 
@@ -31,11 +31,11 @@ module controlUnit (
 		jump_o			= 1'b0;
 		pc_src_o		= 1'b0;
 
-        case (opcode)
+        case (opcode_i)
             `R_FORMAT: begin       // R-type instructions
 				reg_write_o = 1'b1; 
 
-				case ({funct3, funct7})
+				case ({funct3_i, funct7_i})
 					{`ADD_FUNCT3, `ADD_FUNCT7}:		ALU_control_o = `ALU_ADD;
 					{`SUB_FUNCT3, `SUB_FUNCT7}:		ALU_control_o = `ALU_SUB;
 					{`XOR_FUNCT3, `XOR_FUNCT7}:		ALU_control_o = `ALU_XOR;
@@ -54,7 +54,7 @@ module controlUnit (
 				reg_write_o = 1'b1;
 				ALU_src2_o	= 1'b1;
 
-				case (funct3)
+				case (funct3_i)
 					`ADDI_FUNCT3:	ALU_control_o = `ALU_ADD;
 					`XORI_FUNCT3:	ALU_control_o = `ALU_XOR;
 					`ORI_FUNCT3:	ALU_control_o = `ALU_OR;
@@ -99,7 +99,7 @@ module controlUnit (
 				branch_o		= 1'b1;
 				pc_src_o		= 1'b1;
 
-				case (funct3)
+				case (funct3_i)
 					`BEQ_FUNCT3,`BNE_FUNCT3:							branch_type_o = `BRANCH_ZERO;
 					`BLT_FUNCT3,`BGE_FUNCT3,`BLTU_FUNCT3,`BGEU_FUNCT3:	branch_type_o = `BRANCH_SIGN;
 					default:											branch_type_o = `BRANCH_ZERO;

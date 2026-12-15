@@ -1,9 +1,9 @@
 `include "definitions.vh"
 
 // The Immediate Generator extracts and sign-extends the immediate from an instruction
-module immediateGenerator (instr_i, imm_o);
-	input  [31:0] instr_i;
-	output reg [31:0] imm_o;
+module immediateGenerator (
+	input [31:0] instr_i, 
+	output reg [31:0] imm_o);
 
 	wire [6:0] opcode = instr_i[6:0];
 
