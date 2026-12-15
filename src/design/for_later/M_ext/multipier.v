@@ -1,10 +1,11 @@
-
 module multiplier #(parameter BitLen = 32) (
     input  [BitLen-1:0] value1_i,
     input  [BitLen-1:0] value2_i,
     output reg state_o,
     output reg [2*BitLen-1:0] out_o
 );
+
+    // int for loop
     integer i;
 
     always @(*) begin
