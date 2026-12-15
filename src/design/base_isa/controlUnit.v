@@ -1,9 +1,9 @@
 `include "definitions.vh"
 
 module controlUnit (
-    input [6:0] opcode,
-    input [2:0]	funct3,
-	input [6:0]	funct7,
+	input [6:0] opcode_i,
+    input [2:0]	funct3_i,
+	input [6:0]	funct7_i,
     
 	// Control signals
     output reg 			reg_write_o,		// Enable writing to the register file
@@ -31,11 +31,11 @@ module controlUnit (
 		jump_o			= 1'b0;
 		pc_src_o		= 1'b0;
 
-        case (opcode)
+        case (opcode_i)
             `R_FORMAT: begin       // R-type instructions
 				reg_write_o = 1'b1; 
 
-				case ({funct3, funct7})
+				case ({funct3_i, funct7_i})
 					{`ADD_FUNCT3, `ADD_FUNCT7}:		ALU_control_o = `ALU_ADD;
 					{`SUB_FUNCT3, `SUB_FUNCT7}:		ALU_control_o = `ALU_SUB;
 					{`XOR_FUNCT3, `XOR_FUNCT7}:		ALU_control_o = `ALU_XOR;
@@ -54,7 +54,7 @@ module controlUnit (
 				reg_write_o = 1'b1;
 				ALU_src2_o	= 1'b1;
 
-				case (funct3)
+				case (funct3_i)
 					`ADDI_FUNCT3:	ALU_control_o = `ALU_ADD;
 					`XORI_FUNCT3:	ALU_control_o = `ALU_XOR;
 					`ORI_FUNCT3:	ALU_control_o = `ALU_OR;
@@ -99,7 +99,7 @@ module controlUnit (
 				branch_o		= 1'b1;
 				pc_src_o		= 1'b1;
 
-				case (funct3)
+				case (funct3_i)
 					`BEQ_FUNCT3,`BNE_FUNCT3:							branch_type_o = `BRANCH_ZERO;
 					`BLT_FUNCT3,`BGE_FUNCT3,`BLTU_FUNCT3,`BGEU_FUNCT3:	branch_type_o = `BRANCH_SIGN;
 					default:											branch_type_o = `BRANCH_ZERO;
