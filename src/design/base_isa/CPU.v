@@ -1,27 +1,74 @@
+`include "ALU.v"
+`include "controlUnit.v"
+`include "immediateGenerator.v"
+`include "memory.v"
+`include "PC.v"
+`include "registerFile.v"
+
 module CPU(input clock, reset);
 
+// =============
+// == OUTPUTS ==
+// =============
+
+// PC Outputs
 wire [31:0] PC;
+
+// Instruction Memory Outputs
+wire [31:0] instruction;
+
+// Control Unit Outputs
+wire reg_write, mem_write, mem_read;
+wire ALU_src1, ALU_src2;
+wire [3:0] ALU_control;
+wire branch, branch_type, jump, pc_src;
+wire result_src;
+
+// Reg File Outputs
+wire [31:0] rd1, rd2; // RegFile Data Outputs
+
+// Immediate Output
+wire [31:0] immediate;
+
+// ALU Outputs
+wire [31:0] ALU_result;
+wire zero;
+
+// Data Memory Output
+wire [31:0] read_data;
+
+// ===============
+// == MUX/ADDER ==
+// ===============
+
+// ALU sources
+wire [31:0] src1 = ALU_src1 ? rd1 : PC;
+wire [31:0] src2 = ALU_src2 ? rd2 : immediate;
+
+// PC target calculation
+wire [31:0] PC_branch = immediate + PC;
+wire [31:0] PC_target = branch ? PC_branch : ALU_result;
+
+// Write Back result
+wire [31:0] result = result_src ? read_data : ALU_result;
+
+// ===========================
+// == Module Instantiations ==
+// ===========================
 
 // PC Module instantiation
 PC PC_inst( 
-    .clock(clock), .reset(reset), .PC_src_i(pc_src),
+    .clock_i(clock), .reset_i(reset), .PC_src_i(pc_src),
     .PC_i(PC), .PC_target_i(PC_target), 
     .PC_next_o(PC)
 );
 
-wire [31:0] instruction;
-
 // Instraction memory instantiation
-memory #(parameter Size = 512) instraction_memory_inst(
+memory instraction_memory_inst(
     .clock_i(clock), .address_i(PC), .write_data_i(32'b0), 
-    .funct3_i(3'h2), .mem_write_i(0), .mem_read_i(1), 
+    .funct3_i(3'h2), .mem_write_i(1'b0), .mem_read_i(1'b1),
     .read_data_o(instruction)
 );
-
-wire reg_write, mem_write, mem_read;
-wire ALU_src1, ALU_src2, ALU_control;
-wire branch, branch_type, jump, pc_src;
-wire result_src;
 
 // Control Unit instantiation
 controlUnit controlUnit_inst(
@@ -42,9 +89,6 @@ controlUnit controlUnit_inst(
 	.pc_src_o(pc_src)
 );
 
-wire [31:0] result;
-wire [31:0] rd1, rd2; // RegFile Data Outputs
-
 // Register File instantiation
 registerFile registerFile_inst(
 	.clock_i(clock), .reset_i(reset), 
@@ -53,10 +97,8 @@ registerFile registerFile_inst(
     .address_write_i(instruction[11:7]), 
     .write_data_i(result), 
     .write_en_i(reg_write), 
-    .data1_o(rd1_o), .data2_o(rd2_o)
+    .data1_o(rd1), .data2_o(rd2)
 );
-
-wire [31:0] immediate;
 
 // Immediate Generator instantiation
 immediateGenerator imm_inst(
@@ -64,15 +106,8 @@ immediateGenerator imm_inst(
     .imm_o(immediate)
 );
 
-// ALU sources
-wire src1 = ALU_src1 ? rd1 : PC;
-wire src2 = ALU_src2 ? rd2 : immediate;
-
-wire [31:0] ALU_result;
-wire zero;
-
 // ALU instantiation
-ALU #(parameter BitLen = 32) ALU_inst(
+ALU ALU_inst(
     .value1_i(src1), 
     .value2_i(src2),
     .alu_op_i(ALU_control),
@@ -80,18 +115,11 @@ ALU #(parameter BitLen = 32) ALU_inst(
     .zero_o(zero)
 );
 
-wire [31:0] PC_branch = immediate + PC;
-wire [31:0] PC_target = branch ? PC_branch : ALU_result;
-
-wire [31:0] read_data;
-
 // Data memory instantiation
-memory #(parameter Size = 512) instraction_memory_inst(
+memory data_memory_inst(
     .clock_i(clock), .address_i(ALU_result), .write_data_i(rd2), 
     .funct3_i(instruction[14:12]), .mem_write_i(mem_write), .mem_read_i(mem_read), 
     .read_data_o(read_data)
 );
-
-wire [31:0] result = result_src ? read_data : ALU_result;
 
 endmodule
