@@ -6,7 +6,7 @@ EXE			= bin/run
 WAVES		= waves/tb_rv32i.vcd waves/waveform.gtkw
 FILTER_PS	= instruction_decode
 
-run: $(FILTER_PS)
+run: | simulations $(FILTER_PS)
 	$(CC) $(FLAGS) $(SRCS) -o $(EXE)
 	vvp $(EXE) > simulations/rv32i.out
 	gtkwave $(WAVES)
@@ -14,6 +14,9 @@ run: $(FILTER_PS)
 # Translate filter process executable (for gtkwave)
 $(FILTER_PS): | bin
 	gcc -Wall -g waves/$(FILTER_PS).c -o bin/$(FILTER_PS)
+
+simulations:
+	mkdir -p simulations
 
 bin:
 	mkdir -p bin
