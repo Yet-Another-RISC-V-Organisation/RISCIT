@@ -38,15 +38,17 @@ module CPU(
 	// ===============
 
 	// ALU sources
-	wire [31:0] src1 = ALU_src1 ? rd1 : PC;
-	wire [31:0] src2 = ALU_src2 ? rd2 : immediate;
+	wire is_lui = (instruction[6:0] == `U_FORMAT_LUI); //Rose: LUI needs 0 on src1, not x0, it doesn't contain x0, check this logic out and tell me if u like it.
+	wire [31:0] src1 = is_lui ? 32'b0 : (ALU_src1 ? PC : rd1); //Rose: backwards, switched from wire [31:0] src1 = ALU_src1 ? rd1 : PC;, same for next line 
+	wire [31:0] src2 = ALU_src2 ? immediate : rd2;
 
 	// PC target calculation
 	wire [31:0] PC_branch = immediate + PC;
-	wire [31:0] PC_target = branch ? PC_branch : ALU_result;
+	wire is_jal = (instruction[6:0] == `UJ_FORMAT);
+	wire [31:0] PC_target = (branch | is_jal) ? PC_branch : ALU_result;
 
 	// Write Back result
-	wire [31:0] result = result_src ? read_data : ALU_result;
+	wire [31:0] result = jump ? (PC + 32'd4) : (result_src ? read_data : ALU_result); //Rose: jal was broken
 
 	// ===========================
 	// == Module Instantiations ==
@@ -88,8 +90,8 @@ module CPU(
 	// Register File instantiation
 	registerFile registerFile_inst (
 		.clock_i(clock), .reset_i(reset), 
-		.ra1_i(instruction[24:20]), 
-		.ra2_i(instruction[19:15]), 
+		.ra1_i(instruction[19:15]), 
+		.ra2_i(instruction[24:20]), //Rose: Regfile inputs were inverted....
 		.wa_i(instruction[11:7]), 
 		.write_data_i(result), 
 		.write_en_i(reg_write), 

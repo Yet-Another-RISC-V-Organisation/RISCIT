@@ -29,13 +29,8 @@ module tb_rv32i();
         end
 	end
 
-    integer k;
-    initial begin //memory loading
-        $readmemh("tb/rv32i_simple_bytes.hex", dut.instraction_memory_inst.memory);
-        // data memory starts at all zeros (like FPGA block RAM), so bytes the
-        // program never writes read as 00 instead of xx
-        for (k = 0; k < 512; k = k + 1)
-            dut.data_memory_inst.memory[k] = 8'h00;
+    initial begin //memory loading, no data_memory_inst
+        $readmemh("testbench/rv32i_simple_bytes.hex", dut.instraction_memory_inst.memory);
         //$readmemh("build/data_memory_inst.hex", dut.data_memory_inst.memory);
     end
 
