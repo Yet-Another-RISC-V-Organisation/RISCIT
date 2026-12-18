@@ -7,7 +7,7 @@ Awaiting tasks for this to be tested on our code:
 `define TIMEOUT_CYCLES 2000   // program needs ~90 cycles single-cycle
 `define TRACE                 // comment out to silence the per-cycle PC trace
 `timescale 1ns/1ps
-module rv32itb();
+module tb_rv32i();
 
     reg clk=0, reset=1; //assuming active high
 
@@ -18,19 +18,16 @@ module rv32itb();
     CPU dut(.clock(clk), .reset(reset)); //fix the naming later, if we change anything...
 
     initial begin //dumpfile
-        $dumpfile("dump.vcd");
+        $dumpfile("waves/tb_rv32i.vcd");
         $dumpvars;
-    end
-    // Icarus only dumps array words with constant indexes, so use a generate loop
-    genvar g;
-    generate
-        for (g = 0; g < 32; g = g + 1) begin : dump_regs
-            initial $dumpvars(0, rv32itb.dut.registerFile_inst.regs[g]);
+
+		for (integer g = 0; g < 32; g = g + 1) begin : dump_regs
+            $dumpvars(0, tb_rv32i.dut.registerFile_inst.regs[g]);
         end
-        for (g = 0; g < 16; g = g + 1) begin : dump_dmem
-            initial $dumpvars(0, rv32itb.dut.data_memory_inst.memory[g]);
+        for (integer g = 0; g < 16; g = g + 1) begin : dump_dmem
+            $dumpvars(0, tb_rv32i.dut.data_memory_inst.memory[g]);
         end
-    endgenerate
+	end
 
     integer k;
     initial begin //memory loading
