@@ -1,3 +1,4 @@
 RV32I/src/bin/*
 RV32I/src/simulations/*
 RV32I/src/waves/*.vcd
+a.out
