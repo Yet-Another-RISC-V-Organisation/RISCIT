@@ -124,6 +124,7 @@ module controlUnit (
 				ALU_src2_o		= 1'b1;
 				ALU_control_o	= `ALU_ADD;
 				PC_src_o		= 1'b1;
+				branch_o        = 1'b1;
 			end
 
             default: begin              // This should NOT happen

@@ -1,7 +1,7 @@
 # rv32i_simple.S — RV32I test, checked by the testbench (final register/memory state)
 # Load at address 0. Ends in an infinite loop at label `done`.
 
-        .equ DMEM_BASE, 0x00002000     # change to your data memory base
+        .equ DMEM_BASE, 0x00000000     # data memory is a separate module, starts at 0
 
 # branch that should be taken: shift a 1 into x28 only if it really is taken
 .macro BR_T br, a, b

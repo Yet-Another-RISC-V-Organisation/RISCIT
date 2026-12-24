@@ -15,11 +15,6 @@ module tb_rv32i();
     integer cycles;
     reg [31:0] prev_pc;
 
-    // Byte offset of DMEM_BASE (0x2000 in the .S) inside data_memory_inst.memory.
-    // 0      -> data memory ignores the upper address bits (memory[0] = address 0x2000)
-    // 'h2000 -> data memory is indexed by the full address (array must be > 0x2010 bytes)
-    localparam DMEM_OFF = 0;
-
     CPU dut(.clock(clk), .reset(reset)); //fix the naming later, if we change anything...
 
     initial begin //dumpfile
@@ -35,7 +30,7 @@ module tb_rv32i();
 	end
 
     initial begin //memory loading, no data_memory_inst
-        $readmemh("tb/rv32i_simple_bytes.hex", dut.instraction_memory_inst.memory);
+        $readmemh("testbench/rv32i_simple_bytes.hex", dut.instraction_memory_inst.memory);
         //$readmemh("build/data_memory_inst.hex", dut.data_memory_inst.memory);
     end
 
@@ -49,11 +44,11 @@ task check_reg(input integer r, input [31:0] exp);
     end
 endtask
 
-task check_mem(input [31:0] addr, input [31:0] exp);   // addr = byte offset from DMEM_BASE
+task check_mem(input [31:0] addr, input [31:0] exp);   // addr = byte address in data memory
     reg [31:0] got;
     begin
-        got = {dut.data_memory_inst.memory[DMEM_OFF+addr+3], dut.data_memory_inst.memory[DMEM_OFF+addr+2], //little endian word
-               dut.data_memory_inst.memory[DMEM_OFF+addr+1], dut.data_memory_inst.memory[DMEM_OFF+addr]};
+        got = {dut.data_memory_inst.memory[addr+3], dut.data_memory_inst.memory[addr+2], //little endian word
+               dut.data_memory_inst.memory[addr+1], dut.data_memory_inst.memory[addr]};
         if (got !== exp) begin
             $display("FAIL mem[+%0h] = %h, expected %h", addr, got, exp);
             errors = errors + 1;
@@ -113,7 +108,7 @@ initial begin
     check_reg(19, 32'hFFFFFFFF);  // sra
     check_reg(20, 32'h123455A5);  // or
     check_reg(21, 32'h12345000);  // and
-    check_reg(22, 32'h00002000);  // li (lui+addi) - DMEM_BASE
+    check_reg(22, 32'h00000000);  // li - data memory base
     check_reg(23, 32'hFFFFFFFB);  // lb
     check_reg(24, 32'h000000FB);  // lbu
     check_reg(25, 32'hFFFFFFFB);  // lh
