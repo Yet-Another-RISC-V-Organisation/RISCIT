@@ -8,14 +8,14 @@ module registerFile (
 	input [31:0]	write_data_i,	// Data to write only if write_en=1
 	input 			write_en_i, 	// Enables writing. (Does not affect reading behaviour)
 	
-	output [31:0]	rd1_i,			// Data obtained at ra1/ra2 from inside the regsile
-	output [31:0]	rd2_i
+	output [31:0]	rd1_o,			// Data obtained at ra1/ra2 from inside the regfile
+	output [31:0]	rd2_o
 );
 	reg [31:0] regs [0:31];			// "Physical" (not yet at least) memory mapped registers	
 
 	// Read logic
-	assign rd1_i = regs[ra1_i];
-	assign rd2_i = regs[ra2_i];
+	assign rd1_o = regs[ra1_i];
+	assign rd2_o = regs[ra2_i];
 
 	// Write logic
 	always @(posedge clock_i or posedge reset_i) begin
