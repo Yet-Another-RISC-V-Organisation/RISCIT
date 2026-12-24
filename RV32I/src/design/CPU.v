@@ -38,14 +38,12 @@ module CPU(
 	// ===============
 
 	// ALU sources
-	wire is_lui = (instruction[6:0] == `U_FORMAT_LUI); //Rose: LUI needs 0 on src1, not x0, it doesn't contain x0, check this logic out and tell me if u like it.
-	wire [31:0] src1 = is_lui ? 32'b0 : (ALU_src1 ? PC : rd1); //Rose: backwards, switched from wire [31:0] src1 = ALU_src1 ? rd1 : PC;, same for next line 
-	wire [31:0] src2 = ALU_src2 ? immediate : rd2;
-
+	wire is_lui = (instruction[6:0] == `U_FORMAT_LUI); //Rose: LUI needs 0 on inA, not x0, it doesn't contain x0, check this logic out and tell me if u like it.
+	wire [31:0] inA = is_lui ? 32'b0 : (ALU_src1 ? PC : rd1); //Rose: backwards, switched from wire [31:0] inA = ALU_inA ? rd1 : PC;, same for next line 
+	wire [31:0] inB = ALU_src2 ? immediate : rd2; //changed ALU input names
 	// PC target calculation
-	wire [31:0] PC_branch = immediate + PC;
-	wire is_jal = (instruction[6:0] == `UJ_FORMAT);
-	wire [31:0] PC_target = (branch | is_jal) ? PC_branch : ALU_result;
+	wire [31:0] PC_branch = immediate + PC; //Rose: FIXED: `UJ_FORMAT instructions now just set branch to 1.
+	wire [31:0] PC_target = branch ? PC_branch : ALU_result;
 
 	// Write Back result
 	wire [31:0] result = jump ? (PC + 32'd4) : (result_src ? read_data : ALU_result); //Rose: jal was broken
@@ -106,8 +104,8 @@ module CPU(
 
 	// ALU instantiation
 	ALU ALU_inst (
-		.inA_i(src1), 
-		.inB_i(src2),
+		.inA_i(inA), 
+		.inB_i(inB),
 		.alu_op_i(ALU_control),
 		.out_o(ALU_result),
 		.zero_o(zero)
