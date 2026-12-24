@@ -22,8 +22,13 @@ module tb_rv32i();
 		for (integer g = 0; g < 32; g = g + 1) begin : dump_regs
             $dumpvars(0, tb_rv32i.cpu.registerFile_inst.regs[g]);
         end
+
         for (integer g = 0; g < 16; g = g + 1) begin : dump_dmem
             $dumpvars(0, tb_rv32i.cpu.data_memory_inst.memory[g]);
+        end
+
+		for (integer g = 0; g < 16; g = g + 1) begin : dump_imem
+            $dumpvars(0, tb_rv32i.cpu.instraction_memory_inst.memory[g]);
         end
 	end
 
