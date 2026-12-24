@@ -85,13 +85,15 @@ module CPU(
 
 		// Register File
 		registerFile registerFile_inst (
-			.clock_i(clock), .reset_i(reset), 
+			.clock_i(clock),
+			.reset_i(reset), 
 			.ra1_i(instruction[19:15]), 
-			.ra2_i(instruction[24:20]), //Rose: Regfile inputs were inverted....
+			.ra2_i(instruction[24:20]),
 			.wa_i(instruction[11:7]), 
 			.write_data_i(result), 
 			.write_en_i(reg_write), 
-			.rd1_i(rd1), .rd2_i(rd2)
+			.rd1_o(rd1),
+			.rd2_o(rd2)
 		);
 
 		// Immediate Generator
