@@ -2,7 +2,7 @@
 
 `define period_ns 10
 `define TIMEOUT_CYCLES 2000   // program needs ~90 cycles single-cycle
-`define TRACE                 // comment out to silence the per-cycle PC trace
+// `define TRACE                 // comment out to silence the per-cycle PC trace
 `timescale 1ns/1ps
 
 module tb_rv32i();
@@ -23,11 +23,11 @@ module tb_rv32i();
             $dumpvars(0, tb_rv32i.cpu.registerFile_inst.regs[g]);
         end
 
-        for (integer g = 0; g < 16; g = g + 1) begin : dump_dmem
+        for (integer g = 0; g < tb_rv32i.cpu.data_memory_inst.Size; g = g + 1) begin : dump_dmem
             $dumpvars(0, tb_rv32i.cpu.data_memory_inst.memory[g]);
         end
 
-		for (integer g = 0; g < 16; g = g + 1) begin : dump_imem
+		for (integer g = 0; g < tb_rv32i.cpu.data_memory_inst.Size; g = g + 1) begin : dump_imem
             $dumpvars(0, tb_rv32i.cpu.instraction_memory_inst.memory[g]);
         end
 	end
