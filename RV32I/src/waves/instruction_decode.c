@@ -99,7 +99,7 @@ int main(int argc, char **argv)
 			unsigned int opcode = instruction_bin & 0x7F;
 			unsigned int rd 	= (instruction_bin & 0xF80) 		>> 7;
 			unsigned int funct3 = (instruction_bin & 0x7000) 		>> 12;
-			unsigned int rs1	= (instruction_bin & 0x7C000) 		>> 15;
+			unsigned int rs1	= (instruction_bin & 0xF8000) 		>> 15;
 			unsigned int rs2	= (instruction_bin & 0x1F00000) 	>> 20;
 			unsigned int funct7 = (instruction_bin & 0xFE000000)	>> 25;
 
