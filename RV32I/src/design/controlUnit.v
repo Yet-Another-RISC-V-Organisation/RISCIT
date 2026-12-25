@@ -113,7 +113,8 @@ module controlUnit (
 			end
 
             `U_FORMAT_AUIPC: begin			// AUIPC instruction
-				reg_write_o		= 1'b1;  
+				reg_write_o		= 1'b1;
+				ALU_src1_o		= 1'b1;
 				ALU_src2_o		= 1'b1;    
 				ALU_control_o	= `ALU_ADD;
 			end
