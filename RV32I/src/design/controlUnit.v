@@ -55,16 +55,23 @@ module controlUnit (
 				ALU_src2_o	= 1'b1;
 
 				case (funct3_i)
-					`ADDI_FUNCT3:	ALU_control_o = `ALU_ADD;
-					`XORI_FUNCT3:	ALU_control_o = `ALU_XOR;
-					`ORI_FUNCT3:	ALU_control_o = `ALU_OR;
-					`ANDI_FUNCT3:	ALU_control_o = `ALU_AND;
-					`SLLI_FUNCT3:	ALU_control_o = `ALU_SLL;
-					`SRLI_FUNCT3:	ALU_control_o = `ALU_SRL;
-					`SRAI_FUNCT3:	ALU_control_o = `ALU_SRA;
-					`SLTI_FUNCT3:	ALU_control_o = `ALU_SLT;
-					`SLTIU_FUNCT3:	ALU_control_o = `ALU_SLTU;
-					default:		ALU_control_o = `ALU_ADD;
+					`ADDI_FUNCT3:				ALU_control_o = `ALU_ADD;
+					`XORI_FUNCT3:				ALU_control_o = `ALU_XOR;
+					`ORI_FUNCT3:				ALU_control_o = `ALU_OR;
+					`ANDI_FUNCT3:				ALU_control_o = `ALU_AND;
+					`SLLI_FUNCT3:				ALU_control_o = `ALU_SLL;
+
+					`SRLI_FUNCT3, `SRAI_FUNCT3: begin
+						case (funct7_i)
+							`SRLI_FUNCT7:		ALU_control_o = `ALU_SRL;
+							`SRAI_FUNCT7:		ALU_control_o = `ALU_SRA;
+							default:			ALU_control_o = `ALU_ADD;
+						endcase
+					end
+
+					`SLTI_FUNCT3:				ALU_control_o = `ALU_SLT;
+					`SLTIU_FUNCT3:				ALU_control_o = `ALU_SLTU;
+					default:					ALU_control_o = `ALU_ADD;
 				endcase
             end
             
@@ -113,7 +120,8 @@ module controlUnit (
 			end
 
             `U_FORMAT_AUIPC: begin			// AUIPC instruction
-				reg_write_o		= 1'b1;  
+				reg_write_o		= 1'b1;
+				ALU_src1_o		= 1'b1;
 				ALU_src2_o		= 1'b1;    
 				ALU_control_o	= `ALU_ADD;
 			end
