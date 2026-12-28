@@ -46,6 +46,9 @@
 		`define SLTI_FUNCT3			3'h2
 		`define SLTIU_FUNCT3		3'h3
 
+		`define SRLI_FUNCT7			7'h0
+		`define SRAI_FUNCT7			7'h20
+		
 		// "I" format (loads)
 		`define LB_FUNCT3			3'h0
 		`define LH_FUNCT3			3'h1
