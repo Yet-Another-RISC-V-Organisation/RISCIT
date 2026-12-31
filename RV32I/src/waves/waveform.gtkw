@@ -1,21 +1,21 @@
 [*]
 [*] GTKWave Analyzer v3.3.128 (w)1999-2026 BSI
-[*] Fri Dec 25 16:39:16 2026
+[*] Thu Dec 31 14:13:48 2026
 [*]
 [dumpfile] "/home/alex/coding/verilog/RISCIT/RV32I/src/waves/tb_rv32i.vcd"
-[dumpfile_mtime] "Fri Dec 25 16:30:34 2026"
-[dumpfile_size] 230942
+[dumpfile_mtime] "Thu Dec 31 14:12:51 2026"
+[dumpfile_size] 235644
 [savefile] "/home/alex/coding/verilog/RISCIT/RV32I/src/waves/waveform.gtkw"
-[timestart] 147830
+[timestart] 427830
 [size] 1896 984
-[pos] -27 -24
-*-13.561362 195000 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+[pos] -24 -22
+*-13.561362 485000 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
 [treeopen] tb_rv32i.
 [treeopen] tb_rv32i.cpu.
 [sst_width] 290
 [signals_width] 352
 [sst_expanded] 1
-[sst_vpaned_height] 541
+[sst_vpaned_height] 540
 @200
 -OVERVIEW
 @28
@@ -30,7 +30,7 @@ tb_rv32i.cpu.PC_target[31:0]
 @200
 -
 -INSTRUCTION
-@4029
+@4028
 ^>1 /home/alex/coding/verilog/RISCIT/RV32I/src/bin/instruction_decode
 tb_rv32i.cpu.instruction[31:0]
 @22
@@ -102,6 +102,8 @@ tb_rv32i.cpu.reset
 @22
 tb_rv32i.cpu.inA[31:0]
 tb_rv32i.cpu.inB[31:0]
+@29
+tb_rv32i.cpu.zero
 @200
 -
 @28
@@ -167,7 +169,6 @@ tb_rv32i.cpu.controlUnit_inst.PC_src_o
 -
 @28
 tb_rv32i.cpu.controlUnit_inst.branch_o
-tb_rv32i.cpu.controlUnit_inst.branch_type_o
 tb_rv32i.cpu.controlUnit_inst.jump_o
 @200
 -
