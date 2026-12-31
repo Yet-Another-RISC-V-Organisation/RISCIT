@@ -43,6 +43,7 @@ module CPU(
 		// PC target calculation
 		wire [31:0] PC_branch = immediate + PC;
 		wire [31:0] PC_target = branch ? PC_branch : ALU_result;
+		wire taken;
 
 		// Write Back result
 		wire [31:0] result = jump ? (PC + 32'd4) : (result_src ? read_data : ALU_result);
@@ -53,8 +54,19 @@ module CPU(
 		// PC Module
 		PC PC_inst (
 			.clock_i(clock), .reset_i(reset), .PC_src_i(pc_src),
-			.PC_i(PC), .PC_target_i(PC_target), 
+			.PC_i(PC), .PC_target_i(PC_target),
+			.taken_i(taken),
 			.PC_next_o(PC)
+		);
+
+		// PC target calculation module
+		branchTaken branch_taken_inst (
+				.branch_i(branch),
+				.branch_type_i(branch_type),
+				.zero_i(zero),
+				.jump_i(jump),
+
+				.taken_o(taken)
 		);
 
 		// Instraction memory
