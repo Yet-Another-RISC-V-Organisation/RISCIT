@@ -14,7 +14,7 @@ module controlUnit (
 	output reg [3:0] 	ALU_control_o,		// Select the ALU operation
     output reg		 	result_src_o,  		// Select the source of the CPU's result (at write back)
     output reg 			branch_o,			// Enable branching (this is used with the zero flag from the ALU)
-    output reg			branch_type_o,		// Select between (beq,bne) / (blt,bge,bltu,bgeu) with 0 / 1 
+    output reg [1:0]	branch_type_o,		// Select between beq / bne / (blt,bge,bltu,bgeu) with 0 / 1 / 2 
 	output reg 			jump_o,				// Enable jumping (Either to an immediate address or to a register address)
 	output reg			PC_src_o			// Select next address for PC (either PC+4 or branch_or_jump_target)
 );
@@ -107,9 +107,14 @@ module controlUnit (
 				PC_src_o		= 1'b1;
 
 				case (funct3_i)
-					`BEQ_FUNCT3,`BNE_FUNCT3:							branch_type_o = `BRANCH_ZERO;
-					`BLT_FUNCT3,`BGE_FUNCT3,`BLTU_FUNCT3,`BGEU_FUNCT3:	branch_type_o = `BRANCH_SIGN;
-					default:											branch_type_o = `BRANCH_ZERO;
+					`BEQ_FUNCT3:	branch_type_o = `BRANCH_EQ;
+					`BNE_FUNCT3:	branch_type_o = `BRANCH_NEQ;
+					// HANDLE THESE BELOW COMPARISONS
+					`BLT_FUNCT3:	branch_type_o = `BRANCH_SIGN;
+					`BGE_FUNCT3:	branch_type_o = `BRANCH_SIGN;
+					`BLTU_FUNCT3:	branch_type_o = `BRANCH_SIGN;
+					`BGEU_FUNCT3:	branch_type_o = `BRANCH_SIGN;
+					default:		branch_type_o = `BRANCH_EQ;
 				endcase  
 			end
 
