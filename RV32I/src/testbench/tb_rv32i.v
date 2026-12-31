@@ -34,7 +34,7 @@ module tb_rv32i();
 
     initial begin //memory loading, no data_memory_inst
         $readmemh("testbench/rv32i_simple_bytes.hex", cpu.instraction_memory_inst.memory);
-        //$readmemh("build/data_memory_inst.hex", cpu.data_memory_inst.memory);
+        $readmemh("testbench/rv32i_data.hex", cpu.data_memory_inst.memory);
     end
 
 	///////////////////////////////////////////////////////////////////////////////////////////////
@@ -129,7 +129,7 @@ module tb_rv32i();
 		check_reg(25, 32'hFFFFFFFB);  // lh
 		check_reg(26, 32'h0000FFFB);  // lhu
 		check_reg(27, 32'h00FB05A5);  // lw (after sh + sb)
-		check_reg(28, 32'h00000FFF);  // branches: one bit per test
+		check_reg(28, 32'h00000FFF);  // branches: one bit per tests
 		check_reg(29, 32'h0000012C);  // jal link
 		check_reg(30, 32'h00000138);  // jalr link
 		check_reg(31, 32'h0000000B);  // forwarding + load-use
